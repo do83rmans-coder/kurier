@@ -11,8 +11,16 @@
     "check": "npm test && npm run build"
   },
   "devDependencies": {
-    "typescript": "^7.1.2",
-    "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@tesseract.js-data/pol": "1.0.0",
+    "maplibre-gl": "6.23.1",
+    "tesseract.js": "7.0.0"
   }
 }
