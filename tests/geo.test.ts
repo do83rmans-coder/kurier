@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { distanceMeters } from '../src/geo'
+import { distanceMeters } from '../src/logic/geo'
 
 test('ten sam punkt ma odległość zero', () => {
   expect(distanceMeters({ lat: 52, lon: 21 }, { lat: 52, lon: 21 })).toBe(0)

@@ -1,4 +1,4 @@
-import type { Point } from './geo'
+import type { Point } from './logic/geo'
 
 export interface Entrance {
   id: string
