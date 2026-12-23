@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+.claude/settings.local.json
+.claude/worktrees/
+# Kopie zapasowe z kodami do klatek i zdjęcia listów nigdy nie trafiają do repo
+/prywatne/
+kurier-kopia*.json
