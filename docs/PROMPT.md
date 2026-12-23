@@ -66,6 +66,23 @@ W biegu mam zajęte ręce i patrzę na telefon przez sekundę. Ekran trasy musi 
 - Do usług mapowych wysyłaj tylko to, co konieczne: adresy budynków i współrzędne, nigdy kody.
 - Oddziel zapis danych od reszty aplikacji, żeby później dało się dodać konta i wspólną bazę dla wielu kurierów.
 
+## Bezpieczeństwo
+
+To wymagania obowiązkowe od pierwszej wersji, a nie dodatek na koniec.
+
+- **Szyfrowanie w telefonie:** kody, notatki, adresy, trasy, pozycja auta i zapamiętane wyniki map są w pamięci telefonu tylko w postaci zaszyfrowanej (Web Crypto, AES-GCM, nowy losowy IV przy każdym zapisie). Nie pisz własnych algorytmów.
+- **Klucz:** losowy klucz danych jest zabezpieczony jednocześnie PIN-em (co najmniej 6 cyfr, wolne wyprowadzanie klucza z losową solą) i nieeksportowalnym kluczem urządzenia. PIN-u ani odszyfrowanego klucza nigdy nie zapisuj.
+- **Blokada:** PIN przy otwarciu i po dłuższym czasie w tle, z ustawianym limitem. Podczas aktywnej trasy blokada nie może przeszkadzać w biegu, więc ma dłuższy, osobny limit. Po błędnych próbach rośnie czas oczekiwania. Jest przycisk „Zablokuj teraz” i „Usuń wszystkie dane”. Przy zakładaniu PIN-u uprzedź, że bez niego i bez kopii danych nie da się odzyskać.
+- **Kopia zapasowa:** plik zawsze zaszyfrowany osobnym, długim hasłem. Nie ma eksportu otwartym tekstem. Import sprawdza format i niczego nie nadpisuje przy błędnym haśle lub uszkodzonym pliku.
+- **Ruch sieciowy:** ścisła polityka CSP z listą wyłącznie potrzebnych usług mapowych. Żadnych skryptów, czcionek ani analityki z zewnątrz; biblioteki i pliki odczytu tekstu są częścią aplikacji. Zapytania bez nagłówka Referer.
+- **Co wychodzi z telefonu:** tylko adres lub współrzędne budynku potrzebne do mapy i trasy. Nigdy kody, notatki, zdjęcia, nazwiska ani numery mieszkań. Opisz to jasno na ekranie „Prywatność”, także to, że usługi mapowe widzą te zapytania i adres IP.
+- **Wycieki boczne:** żadnych danych w adresie strony, konsoli, tytule karty, powiadomieniach ani w pamięci podręcznej service workera. Gdy aplikacja schodzi w tło, zasłoń kody.
+- **Wstrzyknięcia:** tekst z odczytu zdjęcia, z usług adresowych, notatek i importu wyświetlaj wyłącznie jako tekst, nigdy jako HTML.
+- **Wspólna domena:** inne strony z tego samego konta GitHub Pages mają tę samą domenę i mogą sięgnąć do pamięci przeglądarki. Dlatego nic nie może w niej leżeć niezaszyfrowane. Opisz w README, że własna domena usuwa to ryzyko.
+- **Repozytorium:** przypięte wersje zależności, akcje GitHub przypięte do pełnych identyfikatorów commitów, minimalne uprawnienia, `npm audit` w testach publikacji.
+- **Dowód:** testy automatyczne sprawdzają, że w pamięci przeglądarki nie ma kodu ani adresu otwartym tekstem, że zły PIN i złe hasło nie otwierają danych oraz że w żadnym zapytaniu sieciowym nie ma kodu ani notatki. Na koniec zrób osobny przegląd bezpieczeństwa i napraw znalezione problemy.
+- Nie obiecuj „stuprocentowego bezpieczeństwa”. Opisz w README, przed czym aplikacja chroni, a przed czym nie, np. przed kimś, kto trzyma odblokowany telefon.
+
 ## Wymagania techniczne
 
 - Aplikacja webowa instalowalna na ekranie początkowym (PWA), działająca w Safari na iPhonie i w Chrome na Androidzie, pod adresem HTTPS. Bez HTTPS nie działa aparat ani GPS.
@@ -100,5 +117,6 @@ Przetestuj na ekranie wielkości telefonu, z symulowaną pozycją GPS, i napisz 
 5. Po odejściu budynek jest odhaczony, a samo przebiegnięcie obok innego go nie odhacza.
 6. Powrót do auta działa w połowie i na końcu trasy.
 7. Eksport i import kopii odtwarza bazę kodów.
+8. Wszystkie testy z rozdziału „Bezpieczeństwo” przechodzą.
 
 Na koniec daj mi link do otwarcia na telefonie i krótką instrukcję pierwszego uruchomienia.
