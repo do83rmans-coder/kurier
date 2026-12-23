@@ -4,7 +4,7 @@ import { mergeBuildings, type BackupContent, type Building } from '../src/model'
 
 const PASSWORD = 'zmyślone długie hasło'
 const b: Building = {
-  key: 'miastko|zmyslona|7', city: 'Miastko', street: 'ul. Zmyślona', number: '7', point: null,
+  key: 'zmyslin|zmyslona|7', city: 'Zmyślin', street: 'ul. Zmyślona', number: '7', point: null,
   pointSource: null, outline: null, updatedAt: 5,
   entrances: [{ id: '1', label: 'A', code: 'KOD-ZMYSLONY-77', note: 'od podwórka' }],
 }
@@ -12,7 +12,7 @@ const content: BackupContent = { buildings: [b], city: null, streets: ['ul. Zmy�
 
 test('eksport i import odtwarzają bazę, a plik nie zawiera niczego otwartym tekstem', async () => {
   const file = await exportBackup(content, PASSWORD)
-  for (const s of ['KOD-ZMYSLONY', 'Zmy', 'Miastko', 'podw']) expect(file).not.toContain(s)
+  for (const s of ['KOD-ZMYSLONY', 'Zmy', 'Zmyślin', 'podw']) expect(file).not.toContain(s)
   expect(await importBackup(file, PASSWORD)).toEqual(content)
 })
 

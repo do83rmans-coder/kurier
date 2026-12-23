@@ -1,10 +1,10 @@
 import './ui/style.css'
 import { Store } from './app/store'
 import { LocalRepository } from './data/repository'
-import { Vault } from './data/vault'
+import { DamagedDataError, Vault } from './data/vault'
 import { codesView } from './ui/codes'
 import type { Ctx } from './ui/context'
-import { button, closeAllScreens, h, icon, iconButton, toast, type IconName } from './ui/dom'
+import { ask, button, closeAllScreens, h, icon, iconButton, toast, type IconName } from './ui/dom'
 import { listsView } from './ui/lists'
 import { setupView, unlockView } from './ui/lock'
 import { routeView } from './ui/plan'
@@ -20,27 +20,49 @@ let running = false
 let lastActive = Date.now()
 let cleanup: (() => void) | null = null
 let waitingWorker: ServiceWorker | null = null
+/** Ta karta trzyma dane; tylko ona może włączyć nową wersję. */
+let holder = false
+let updating = false
+let reloadPending = false
 
 const show = (el: HTMLElement) => root.replaceChildren(el)
 
 function applyUpdate() {
   // Nową wersję włączamy tylko na ekranie blokady, nigdy w trakcie pracy.
-  if (waitingWorker && !store) waitingWorker.postMessage('aktualizuj')
+  if (!waitingWorker || store || !holder) return
+  updating = true
+  setTimeout(() => (updating = false), 5000)
+  waitingWorker.postMessage('aktualizuj')
 }
 
 async function start() {
+  if (reloadPending) return location.reload()
   applyUpdate()
-  show(await Vault.exists() ? unlockView(opened, start) : setupView(opened))
+  try {
+    show(await Vault.exists() ? unlockView(opened, start) : setupView(opened))
+  } catch {
+    cannotOpen()
+  }
+}
+function cannotOpen() {
+  show(h('main', { class: 'lock' }, h('h1', null, 'Nie udało się otworzyć bazy'),
+    h('p', null, 'Dane są nadal w telefonie. Spróbuj ponownie, a jeśli to nie pomoże, zamknij aplikację i otwórz ją jeszcze raz.'),
+    button('Spróbuj ponownie', () => void start(), { kind: 'primary big' })))
 }
 
 async function opened(vault: Vault) {
+  if (updating) return location.reload()
   try {
     store = await Store.open(new LocalRepository(vault), () =>
       toast('Nie udało się zapisać zmian. Zwolnij miejsce w telefonie i spróbuj ponownie.'))
-  } catch {
+  } catch (e) {
+    if (!(e instanceof DamagedDataError)) return cannotOpen()
     show(h('main', { class: 'lock' }, h('h1', null, 'Baza jest uszkodzona'),
       h('p', null, 'PIN jest dobry, ale zapisanych danych nie da się odczytać. Możesz je usunąć i wczytać kopię zapasową.'),
-      button('Usuń dane i zacznij od nowa', async () => { await Vault.destroy(); await start() }, { kind: 'danger' })))
+      button('Spróbuj ponownie', () => void start(), { kind: 'primary' }),
+      button('Usuń dane i zacznij od nowa', async () => {
+        if (await ask('Usunąć wszystkie dane?', 'Kody i budynki odzyskasz tylko z kopii zapasowej.', 'Usuń wszystko', true)) { await Vault.destroy(); await start() }
+      }, { kind: 'danger' })))
     return
   }
   lastActive = Date.now()
@@ -67,7 +89,6 @@ function render() {
       running = on
       document.documentElement.classList.toggle('running', on)
     },
-    touch: () => { lastActive = Date.now() },
   }
   const view = { listy: listsView, trasa: routeView, kody: codesView }[tab](ctx)
   cleanup = () => {
@@ -132,12 +153,14 @@ addEventListener('online', () => store?.retryMissing())
 /* ---- Jedna otwarta karta naraz, żeby dwie nie nadpisywały sobie danych ---- */
 
 function claimTab(steal = false): Promise<boolean> {
-  if (!navigator.locks) return Promise.resolve(true)
+  if (!navigator.locks) return Promise.resolve((holder = true))
   return new Promise((resolve) => {
     navigator.locks.request('kurier', steal ? { steal: true } : { ifAvailable: true }, (l) => {
-      resolve(l !== null)
+      holder = l !== null
+      resolve(holder)
       return l ? new Promise<void>(() => {}) : undefined
     }).catch(async () => {
+      holder = false
       await teardown()
       otherTab()
     })
@@ -152,13 +175,12 @@ function otherTab() {
 
 function registerWorker() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
-  const hadController = !!navigator.serviceWorker.controller
-  let reloading = false
+  // Pierwsze przejęcie strony to instalacja, każde następne to nowa wersja.
+  let controlled = !!navigator.serviceWorker.controller
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hadController && !store && !reloading) {
-      reloading = true
-      location.reload()
-    }
+    if (!controlled) controlled = true
+    else if (store) reloadPending = true
+    else location.reload()
   })
   void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then((reg) => {
     const found = (w: ServiceWorker | null) => {

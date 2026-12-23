@@ -33,7 +33,7 @@ Aplikacja nie ma serwera ani kont. Dane są tylko w telefonie.
 ### Przed czym nie chroni
 
 - Przed kimś, kto trzyma telefon z odblokowaną aplikacją, i przed złośliwym oprogramowaniem w telefonie.
-- Przed odgadnięciem krótkiego PIN-u przez kogoś, kto może uruchamiać własny kod w tej przeglądarce. Rosnące czekanie po błędnych próbach działa w aplikacji, ale taki ktoś je ominie. Dłuższy PIN bardzo pomaga.
+- Przed odgadnięciem krótkiego PIN-u przez kogoś, kto może uruchamiać własny kod w tej przeglądarce. Rosnące czekanie po błędnych próbach działa w aplikacji, ale taki ktoś je ominie. Skraca je też przestawienie zegara w ustawieniach telefonu. Dłuższy PIN bardzo pomaga.
 - **Wspólna domena:** wszystkie strony GitHub Pages jednego konta mają tę samą domenę i mogą sięgnąć do pamięci przeglądarki, także podmienić zapisane pliki aplikacji. Dlatego nic nie leży tam otwartym tekstem, a na tym koncie nie należy publikować innych stron z niezaufanym kodem. **Własna domena usuwa to ryzyko.**
 - Przed przejęciem konta GitHub, z którego publikowana jest aplikacja.
 - Usługi mapowe widzą adresy lub współrzędne budynków, przybliżoną pozycję po zboczeniu z trasy i adres IP. Szczegóły są w aplikacji: Ustawienia → Prywatność.

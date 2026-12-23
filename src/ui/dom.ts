@@ -111,7 +111,10 @@ window.addEventListener('popstate', () => {
   if (stack.length) drop(stack.at(-1)!)
   if (stack.length) guardBack()
 })
+/** Zmienia się przy blokadzie; okno otwierane po czekaniu sprawdza, czy sesja jeszcze trwa. */
+export let session = 0
 export function closeAllScreens() {
+  session++
   while (stack.length) drop(stack.at(-1)!)
   document.querySelector('.toast')?.remove()
 }

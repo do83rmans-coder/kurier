@@ -96,6 +96,8 @@ async function unwrap(pin: string): Promise<{ dek: Uint8Array<ArrayBuffer>; meta
   // Próba jest liczona PRZED sprawdzeniem, więc zamknięcie aplikacji jej nie cofa.
   const meta = await dbUpdate<Meta>('meta', 'vault', (m) => {
     if (!m) throw new Error('Brak sejfu.')
+    // Zegar cofnięty: czekanie liczy się od teraz, żeby nie trwało bez końca.
+    if (now < m.lastFailureAt) m = { ...m, lastFailureAt: now }
     blocked = remainingWait(m, now)
     return blocked > 0 ? m : { ...m, failures: m.failures + 1, lastFailureAt: now }
   })

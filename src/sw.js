@@ -14,7 +14,14 @@ const urlOf = (f) => new URL(f, scope).href
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CORE_CACHE).then((c) => c.addAll(CORE.map((f) => new Request(urlOf(f), { cache: 'reload' })))),
+    caches.open(CORE_CACHE).then(async (c) => {
+      // Serwer pośredni może jeszcze oddawać starą stronę; taka instalacja ma się nie udać.
+      const html = await fetch(urlOf('./?v=' + __VERSION__), { cache: 'reload' })
+      const text = await html.clone().text()
+      if (!html.ok || !CORE.some((f) => f.startsWith('assets/index-') && f.endsWith('.js') && text.includes(f))) throw new Error('Stara wersja strony.')
+      await c.put(urlOf('./'), html)
+      await c.addAll(CORE.filter((f) => f !== './').map((f) => new Request(urlOf(f), { cache: 'reload' })))
+    }),
   )
 })
 self.addEventListener('activate', (e) => {

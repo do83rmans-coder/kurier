@@ -1,5 +1,5 @@
 import { parseLine, splitPrefix, suggestStreets } from '../logic/address'
-import { unplanned } from '../logic/day'
+import { isOld, unplanned } from '../logic/day'
 import { emptyDay, type City } from '../model'
 import { findCities } from '../services/geocode'
 import { addressOf, byAddress, openBuilding } from './codes'
@@ -68,7 +68,7 @@ function addForm(ctx: Ctx): HTMLElement {
       }
       if (!splitPrefix(s).name || !/^\d/.test(n)) return toast(s ? 'Wpisz numer budynku.' : 'Wpisz ulicę lub osiedle.')
       const r = ctx.store.addPile(s, n)
-      street.input.value = ctx.store.building(r.key)!.street
+      street.input.value = ctx.store.building(r.key)?.street ?? s
       number.input.value = ''
       suggest()
       number.input.focus()
@@ -84,6 +84,7 @@ function pileList(ctx: Ctx): HTMLElement {
   const status = new Map(store.day.stops.map((s) => [s.key, s.status]))
   const rows = store.buildings.filter((b) => status.has(b.key)).sort(byAddress)
   return h('section', null,
+    isOld(store.day) && h('p', { class: 'note warn' }, 'Ta lista jest z poprzedniego dnia. Dotknij „Wyczyść”, żeby zacząć nową. Kody zostaną.'),
     h('div', { class: 'section-head' }, h('h2', null, `Dziś: ${piles(rows.length)}`),
       h('button', {
         type: 'button', class: 'link', onclick: async () => {

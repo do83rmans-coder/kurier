@@ -18,13 +18,13 @@ test.each([
   ['os. Centrum A 1/20', 'os. Centrum A', '1'],
   ['os. Słoneczne 10 kl. B m. 5', 'os. Słoneczne', '10'],
   ['ul. Zażółta SA/7', 'ul. Zażółta', '5A'],
-  ['Adres: ul. Gen. J. Bema 14, 00-000 Miastko', 'ul. Gen. J. Bema', '14'],
+  ['Adres: ul. Gen. J. Bema 14, 00-000 Zmyślin', 'ul. Gen. J. Bema', '14'],
 ])('%s', (line, street, number) => {
   expect(parseLine(line)).toMatchObject({ street, number, certain: true })
 })
 
 test('zwykły tekst, kod pocztowy, data i kwota nie są adresem', () => {
-  for (const s of ['00-000 Miastko 1', 'Jan Zmyślony', 'NIP 1234567890', 'ul. Długa', 'Miastko, 12.03.2026', 'Zmyślona Spółka z 0.0.', ''])
+  for (const s of ['00-000 Zmyślin 1', 'Jan Zmyślony', 'NIP 1234567890', 'ul. Długa', 'Zmyślin, 12.03.2026', 'Zmyślona Spółka z 0.0.', ''])
     expect(findAddresses([{ text: s }])).toEqual([])
 })
 
@@ -42,21 +42,21 @@ const envelope: TextLine[] = [
   { text: '00-000 Inne', box: { x0: 0.05, y0: 0.17, x1: 0.3, y1: 0.2 } },
   { text: 'Sz. P. Jan Zmyślony', box: { x0: 0.5, y0: 0.6, x1: 0.9, y1: 0.65 } },
   { text: 'os. Słoneczne 10/12', box: { x0: 0.5, y0: 0.67, x1: 0.9, y1: 0.72 } },
-  { text: '00-000 Miastko', box: { x0: 0.5, y0: 0.74, x1: 0.9, y1: 0.79 } },
+  { text: '00-000 Zmyślin', box: { x0: 0.5, y0: 0.74, x1: 0.9, y1: 0.79 } },
 ]
 test('z koperty wybierany jest adresat, nie nadawca, i bez nazwiska', () => {
-  const r = findAddresses(envelope, { city: 'Miastko' })
+  const r = findAddresses(envelope, { city: 'Zmyślin' })
   expect(r[0]).toMatchObject({ street: 'os. Słoneczne', number: '10' })
   expect(isAmbiguous(r)).toBe(false)
   expect(JSON.stringify(r)).not.toContain('Jan')
 })
 test('dwa podobne adresy bez wskazówek dają wybór', () => {
-  const r = findAddresses([{ text: 'ul. Fikcyjna 3' }, { text: '00-000 Miastko' }, { text: 'ul. Długa 5' }, { text: '00-000 Miastko' }])
+  const r = findAddresses([{ text: 'ul. Fikcyjna 3' }, { text: '00-000 Zmyślin' }, { text: 'ul. Długa 5' }, { text: '00-000 Zmyślin' }])
   expect(r).toHaveLength(2)
   expect(isAmbiguous(r)).toBe(true)
 })
 test('nazwa bez „ul.” wystarczy, gdy obok jest kod pocztowy', () => {
-  expect(findAddresses([{ text: 'Długa 5/3' }, { text: '00-000 Miastko' }])[0]).toMatchObject({ street: 'Długa', number: '5' })
+  expect(findAddresses([{ text: 'Długa 5/3' }, { text: '00-000 Zmyślin' }])[0]).toMatchObject({ street: 'Długa', number: '5' })
 })
 
 test('literówki z odczytu są poprawiane do znanych ulic', () => {
@@ -69,9 +69,9 @@ test('literówki z odczytu są poprawiane do znanych ulic', () => {
 })
 
 test('ten sam blok ma ten sam klucz niezależnie od zapisu', () => {
-  const k = buildingKey('Miastko', 'os. Słoneczne', '10a')
-  expect(buildingKey('MIASTKO', 'Osiedle SŁONECZNE', '10 A')).toBe(k)
-  expect(buildingKey('Miastko', 'sloneczne', '10A')).toBe(k)
+  const k = buildingKey('Zmyślin', 'os. Słoneczne', '10a')
+  expect(buildingKey('ZMYŚLIN', 'Osiedle SŁONECZNE', '10 A')).toBe(k)
+  expect(buildingKey('Zmyślin', 'sloneczne', '10A')).toBe(k)
 })
 
 test('podpowiedzi ulic', () => {

@@ -3,9 +3,9 @@ import { addByHand, at, CENTER, CODE, dumpStorage, envelope, NOTE, openWorld, PA
 
 const SHOTS = process.env.SHOTS
 const FORBIDDEN = [CODE, NOTE, 'Jan', PIN, PASSWORD]
-const LOCAL = ['Słoneczne', 'Zmyślona', 'Miastko', String(CENTER.lat), ...FORBIDDEN]
+const LOCAL = ['Słoneczne', 'Zmyślona', 'Zmyślin', String(CENTER.lat), ...FORBIDDEN]
 
-test('cały dzień: skan, sektory, bieg, kody, odhaczanie, auto', async ({ browser }) => {
+test('cały dzień: skan, sektory, bieg, kody, odhaczanie, auto', async ({ browser, browserName }) => {
   const { page, world } = await openWorld(browser)
   const shot = async (n: string) => { if (SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/${n}.png` }) } }
   await setup(page)
@@ -17,22 +17,27 @@ test('cały dzień: skan, sektory, bieg, kody, odhaczanie, auto', async ({ brows
   await expect(page.locator('.found')).toHaveText('os. Słoneczne 10', { timeout: 30_000 })
   await shot('skan')
   await page.locator('dialog').getByRole('button', { name: 'Dodaj', exact: true }).click()
-  const jpg = (await envelope(browser, 'os. Słoneczne 11', '4')).toString('base64')
-  await page.evaluate(async (b) => {
-    const img = new Image()
-    img.src = `data:image/jpeg;base64,${b}`
-    await img.decode()
-    ;(window as never as Record<string, unknown>).envelope = img
-  }, jpg)
-  // Sztuczna kamera pokazuje kopertę z opóźnieniem; czekamy, aż ciemne tło stołu wejdzie w kadr.
-  await page.waitForFunction(() => {
-    const c = document.createElement('canvas')
-    c.width = c.height = 20
-    const g = c.getContext('2d')!
-    g.drawImage(document.querySelector('video')!, 0, 0, 20, 20)
-    return g.getImageData(10, 1, 1, 1).data[0]! < 160
-  })
-  await page.getByRole('button', { name: 'Odczytaj adres' }).click()
+  const second = await envelope(browser, 'os. Słoneczne 11', '4')
+  // Testowy WebKit nie odtwarza sztucznej kamery, więc tam drugi skan też jest z pliku.
+  if (browserName === 'webkit') await page.getByLabel('Zdjęcie listu').setInputFiles({ name: 'b.jpg', mimeType: 'image/jpeg', buffer: second })
+  else {
+    await page.evaluate(async (b) => {
+      const img = new Image()
+      img.src = `data:image/jpeg;base64,${b}`
+      await img.decode()
+      ;(window as never as Record<string, unknown>).envelope = img
+    }, second.toString('base64'))
+    // Sztuczna kamera pokazuje kopertę z opóźnieniem; czekamy, aż ciemne tło stołu wejdzie w kadr.
+    await page.waitForFunction(() => {
+      const c = document.createElement('canvas')
+      c.width = c.height = 20
+      const g = c.getContext('2d')!
+      g.drawImage(document.querySelector('video')!, 0, 0, 20, 20)
+      const [r, , , a] = g.getImageData(10, 1, 1, 1).data
+      return a === 255 && r! < 160 && r! > 20
+    })
+    await page.getByRole('button', { name: 'Odczytaj adres' }).click()
+  }
   await expect(page.locator('.found')).toHaveText('os. Słoneczne 11', { timeout: 30_000 })
   await page.locator('dialog').getByRole('button', { name: 'Dodaj', exact: true }).click()
   await page.getByRole('button', { name: 'Zamknij' }).click()

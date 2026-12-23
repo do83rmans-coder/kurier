@@ -38,7 +38,19 @@ async function transaction(store: StoreName, mode: IDBTransactionMode): Promise<
   }
 }
 
-export async function dbGet<T>(store: StoreName, key: string): Promise<T | undefined> {
+/** iOS po wznowieniu potrafi zgubić bazę w połowie operacji; druga próba otwiera ją od nowa. */
+async function retry<T>(op: () => Promise<T>): Promise<T> {
+  try {
+    return await op()
+  } catch (e) {
+    if (!(e instanceof DOMException)) throw e
+    opening = null
+    return op()
+  }
+}
+
+export const dbGet = <T>(store: StoreName, key: string) => retry(() => getOnce<T>(store, key))
+async function getOnce<T>(store: StoreName, key: string): Promise<T | undefined> {
   const tx = await transaction(store, 'readonly')
   return new Promise((resolve, reject) => {
     const req = tx.objectStore(store).get(key)
@@ -48,7 +60,9 @@ export async function dbGet<T>(store: StoreName, key: string): Promise<T | undef
 }
 
 /** Odczyt i zapis w jednej transakcji, żeby dwa równoległe wywołania się nie nadpisały. */
-export async function dbUpdate<T>(
+export const dbUpdate = <T>(store: StoreName, key: string, change: (old: T | undefined) => T) =>
+  retry(() => updateOnce(store, key, change))
+async function updateOnce<T>(
   store: StoreName,
   key: string,
   change: (old: T | undefined) => T,

@@ -7,5 +7,4 @@ export interface Ctx {
   lock(): Promise<void>
   destroy(): Promise<void>
   setRunning(on: boolean): void
-  touch(): void
 }

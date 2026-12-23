@@ -55,7 +55,8 @@ export function pickHit(hits: Hit[], street: string, number: string, city: City)
     .filter((h) => !city.point || distanceMeters(h.point, city.point) < 40_000)
     // Wieś bez ulic: nazwa miejscowości stoi w miejscu ulicy.
     .map((h) => ({ h, rank: h.street ? streetMatch(street, h.street) : streetKey(street) === normalize(h.city) ? 3 : 0 }))
-    .filter((x) => x.rank > 0)
+    // Sama literówka to za mało: „Polna” i „Rolna” to różne ulice.
+    .filter((x) => x.rank > 1)
     .sort((a, b) => b.rank - a.rank)
   const top = good.filter((x) => x.rank === good[0]?.rank)
   if (!top[0]) return null

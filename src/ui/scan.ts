@@ -29,7 +29,7 @@ export function openScan(ctx: Ctx) {
       if (!open) return s.getTracks().forEach((t) => t.stop())
       stream = s
       video.srcObject = s
-      await video.play().catch(() => {})
+      void video.play().catch(() => {})
       view.classList.remove('off')
     } catch (e) {
       view.classList.add('off')
@@ -96,8 +96,9 @@ export function openScan(ctx: Ctx) {
     panel.prepend(h('p', { class: 'error center', role: 'alert' }, text))
   }
   const big = (a: Address) => `${a.street} ${a.number}`
-  function confirm(a: Address) {
+  function confirm(a: Address & { read?: string }) {
     panel.replaceChildren(h('p', { class: 'found', role: 'status' }, big(a)),
+      ...(a.read ? [h('button', { type: 'button', class: 'link', onclick: () => confirm({ street: a.read!, number: a.number }) }, `Na kopercie odczytane: ${a.read}. Użyj tej nazwy`)] : []),
       h('div', { class: 'row' }, button('Popraw', () => edit(a)), button('Dodaj', () => add(a), { kind: 'primary' })),
       button('Skanuj jeszcze raz', ready, { kind: 'quiet' }))
   }

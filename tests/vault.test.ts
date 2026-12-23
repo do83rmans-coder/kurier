@@ -10,7 +10,7 @@ import { defaultSettings, emptyDay, type Building } from '../src/model'
 const PIN = '402817'
 const SECRETS = ['KOD-ZMYSLONY-77', 'Zmyślona', 'wejście od podwórka', '51.234567', PIN]
 const building: Building = {
-  key: 'miastko|zmyslona|7', city: 'Miastko', street: 'ul. Zmyślona', number: '7',
+  key: 'zmyslin|zmyslona|7', city: 'Zmyślin', street: 'ul. Zmyślona', number: '7',
   point: { lat: 51.234567, lon: 17.7654321 }, pointSource: 'manual', outline: null,
   entrances: [{ id: 'a', label: 'A', code: 'KOD-ZMYSLONY-77', note: 'wejście od podwórka' }],
   updatedAt: 1,

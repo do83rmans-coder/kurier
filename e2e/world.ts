@@ -28,7 +28,7 @@ put('Zmyślona', '9', 3100, 100)
 export interface World { requests: { url: string; headers: Record<string, string>; body: string | null }[]; offline: Set<string>; console: string[] }
 
 export async function openWorld(browser: Browser, opts: { denyCamera?: boolean } = {}): Promise<{ context: BrowserContext; page: Page; world: World }> {
-  const context = await browser.newContext({ serviceWorkers: 'allow' })
+  const context = await browser.newContext()
   const page = await context.newPage()
   const world: World = { requests: [], offline: new Set(), console: [] }
   page.on('console', (m) => world.console.push(m.text()))
@@ -40,9 +40,9 @@ export async function openWorld(browser: Browser, opts: { denyCamera?: boolean }
     const json = (body: unknown) => route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } })
     if (url.host === 'services.gugik.gov.pl') {
       const q = url.searchParams.get('address')!
-      if (q === 'Miastko') return json({ type: 'city', results: { 1: { city: 'Miastko', voivodeship: 'zmyślone', county: 'zmyślony', commune: 'Miastko', x: String(CENTER.lon), y: String(CENTER.lat) } } })
-      const p = PLACES[q.replace('Miastko, ', '')]
-      return json({ type: 'address', results: p ? { 1: { city: 'Miastko', street: p.street, number: p.number, x: String(at(p.x, p.y).lon), y: String(at(p.x, p.y).lat) } } : null })
+      if (q === 'Zmyślin') return json({ type: 'city', results: { 1: { city: 'Zmyślin', voivodeship: 'zmyślone', county: 'zmyślony', commune: 'Zmyślin', x: String(CENTER.lon), y: String(CENTER.lat) } } })
+      const p = PLACES[q.replace('Zmyślin, ', '')]
+      return json({ type: 'address', results: p ? { 1: { city: 'Zmyślin', street: p.street, number: p.number, x: String(at(p.x, p.y).lon), y: String(at(p.x, p.y).lat) } } : null })
     }
     if (url.host === 'photon.komoot.io') return json({ type: 'FeatureCollection', features: [] })
     if (url.host === 'routing.openstreetmap.de') {
@@ -72,6 +72,7 @@ export async function openWorld(browser: Browser, opts: { denyCamera?: boolean }
       last = { coords: { latitude: lat, longitude: lon, accuracy, heading: null, speed: null }, timestamp: time }
       watcher?.(last)
     }
+    if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} })
     navigator.mediaDevices.getUserMedia = async () => {
       if (denyCamera) throw new DOMException('nie', 'NotAllowedError')
       const c = document.createElement('canvas')
@@ -92,7 +93,7 @@ export async function setup(page: Page) {
   await page.getByLabel('Wymyśl PIN').fill(PIN)
   await page.getByLabel('Powtórz PIN').fill(PIN)
   await page.getByRole('button', { name: 'Ustaw PIN' }).click()
-  await page.getByLabel('Miejscowość').fill('Miastko')
+  await page.getByLabel('Miejscowość').fill('Zmyślin')
   await page.getByRole('button', { name: 'Dalej' }).click()
   await expect(page.getByLabel('Ulica lub osiedle')).toBeVisible()
 }
@@ -113,7 +114,7 @@ export async function envelope(browser: Browser, street: string, flat: string): 
   const page = await browser.newPage({ viewport: { width: 1080, height: 1440 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false })
   await page.setContent(`<body style="margin:0;background:#8b7a66"><div style="position:absolute;inset:180px 20px;background:linear-gradient(100deg,#fbf7ee,#cfc8b8);transform:rotate(-1.2deg);font-family:Arial;color:#222">
     <div style="position:absolute;left:40px;top:40px;font-size:24px;line-height:1.35">Nadawca:<br>Zmyślona Spółka z o.o.<br>ul. Fikcyjna 3/4<br>00-000 Inne</div>
-    <div style="position:absolute;right:60px;top:560px;font-size:44px;line-height:1.35">Sz. P. Jan Zmyślony<br>${street}/${flat}<br>00-000 Miastko</div></div>`)
+    <div style="position:absolute;right:60px;top:560px;font-size:44px;line-height:1.35">Sz. P. Jan Zmyślony<br>${street}/${flat}<br>00-000 Zmyślin</div></div>`)
   const shot = await page.screenshot({ type: 'jpeg', quality: 70 })
   await page.close()
   return shot

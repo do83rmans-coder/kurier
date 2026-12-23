@@ -77,7 +77,7 @@ function kurier(): Plugin {
           type: 'asset',
           fileName: 'sw.js',
           source: sw
-            .replace('__VERSION__', JSON.stringify(version.digest('hex').slice(0, 12)))
+            .replaceAll('__VERSION__', JSON.stringify(version.digest('hex').slice(0, 12)))
             .replace('__OCR_VERSION__', JSON.stringify(ocrHash.digest('hex').slice(0, 12)))
             .replace('__CORE__', JSON.stringify(['./', ...files, ...fixed]))
             .replace('__OCR__', JSON.stringify(Object.keys(OCR)))

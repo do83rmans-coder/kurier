@@ -53,6 +53,8 @@ export interface Sector {
 }
 
 export interface Day {
+  /** Dzień pierwszej kupki, RRRR-MM-DD. */
+  date?: string
   stops: Stop[]
   sectors: Sector[]
   car: Point | null

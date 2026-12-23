@@ -1,4 +1,4 @@
-import type { Building, Day, Sector, StopStatus } from '../model'
+import { emptyDay, type Building, type Day, type Sector, type StopStatus } from '../model'
 
 /** Czyste operacje na dzisiejszej liście i trasie. Każda zwraca nowy stan. */
 export const statusOf = (d: Day, key: string): StopStatus =>
@@ -9,9 +9,18 @@ export const withStatus = (d: Day, key: string, status: StopStatus): Day => ({
   stops: d.stops.map((s) => (s.key === key ? { ...s, status } : s)),
 })
 
+export const today = () => new Date().toLocaleDateString('sv')
+export const isOld = (d: Day) => d.stops.length > 0 && d.date !== undefined && d.date !== today()
+/** Wczorajsza skończona lista znika sama. Niedokończona zostaje, a ekran Listy o niej mówi. */
+export const freshDay = (d: Day): Day =>
+  isOld(d) && d.stops.every((s) => s.status === 'done') ? emptyDay() : d
+
 export function addStop(d: Day, key: string): { day: Day; added: boolean } {
-  if (d.stops.some((s) => s.key === key)) return { day: d, added: false }
-  return { day: { ...d, stops: [...d.stops, { key, status: 'todo' }] }, added: true }
+  const old = d.stops.find((s) => s.key === key)
+  if (old?.status === 'todo') return { day: d, added: false }
+  // Druga kupka do bloku, który jest już zrobiony lub pominięty, znów czeka na roznoszenie.
+  if (old) return { day: withStatus(d, key, 'todo'), added: true }
+  return { day: { ...d, date: d.date ?? today(), stops: [...d.stops, { key, status: 'todo' }] }, added: true }
 }
 
 const withoutEmpty = (sectors: Sector[]) => sectors.filter((s) => s.stops.length > 0)

@@ -46,7 +46,7 @@ export function editEntrance(ctx: Ctx, key: string, entrance?: Entrance) {
         e.preventDefault()
         const current = ctx.store.building(key)
         const next: Entrance = { id: entrance?.id ?? crypto.randomUUID(), label: label.input.value.trim(), code: code.input.value.trim(), note: note.input.value.trim() }
-        if (!current) return close()
+        if (!current) return toast('Tego budynku nie ma już w bazie. Przepisz kod i dodaj budynek ponownie.')
         if (!next.code && !next.note) return toast('Wpisz kod albo notatkę.')
         ctx.store.updateBuilding(key, {
           entrances: entrance ? current.entrances.map((x) => (x.id === entrance.id ? next : x)) : [...current.entrances, next],
@@ -76,6 +76,7 @@ export function openBuilding(ctx: Ctx, startKey: string) {
     const b = ctx.store.building(key)
     if (!b) return
     title.textContent = addressOf(b)
+    key = b.key
     const today = ctx.store.day.stops.some((s) => s.key === key)
     const state = ctx.store.locating.get(key)
     body.replaceChildren(

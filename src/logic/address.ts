@@ -9,6 +9,8 @@ export interface TextLine {
   box?: { x0: number; y0: number; x1: number; y1: number }
 }
 export interface Candidate extends Address {
+  /** Nazwa z koperty, jeśli została poprawiona na znaną ulicę. */
+  read?: string
   score: number
 }
 export interface Context {
@@ -184,7 +186,7 @@ export function findAddresses(lines: TextLine[], ctx: Context = {}): Candidate[]
 
     const key = `${streetKey(street)}|${parsed.number}`
     const old = found.get(key)
-    if (!old || old.score < score) found.set(key, { street, number: parsed.number, score })
+    if (!old || old.score < score) found.set(key, { street, number: parsed.number, score, ...(streetKey(street) !== streetKey(parsed.street) && { read: parsed.street }) })
   })
   return [...found.values()].sort((a, b) => b.score - a.score)
 }

@@ -1,12 +1,14 @@
 import type { Point } from '../logic/geo'
 import { currentPosition, gpsHelp } from '../services/gps'
-import { button, h, icon, openScreen, screenHeader, toast } from './dom'
+import { button, h, icon, openScreen, screenHeader, session, toast } from './dom'
 
 const POLAND = { lat: 52.1, lon: 19.4 }
 
 /** Wskazanie miejsca palcem na mapie. */
 export async function pickPoint(title: string, start: Point | null, car = false): Promise<Point | null> {
+  const started = session
   const [{ createMap }, { Marker }] = await Promise.all([import('./map'), import('maplibre-gl')])
+  if (session !== started) return null
   return new Promise((resolve) => {
     let picked: Point | null = car ? start : null
     const { el, map } = createMap(start ?? POLAND, start ? 17 : 9)

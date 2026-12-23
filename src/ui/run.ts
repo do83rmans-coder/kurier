@@ -180,7 +180,6 @@ export function runView(ctx: Ctx, exit: () => void) {
     if (moved > Math.max(8, Math.min(f.accuracy, 25) * 0.6)) {
       course = heading ?? bearing(anchor, f)
       anchor = f
-      ctx.touch()
     }
     const keys = left()
     const u = tracker.update(f, keys.map((k) => store.building(k)!))
@@ -191,7 +190,7 @@ export function runView(ctx: Ctx, exit: () => void) {
     if (m && manual !== near && distanceToBuilding(f, m) > LEAVE_METERS && near) manual = null
     for (const k of u.visited) {
       mark(k, 'done')
-      toast(`Odhaczone: ${addressOf(store.building(k)!)}`, { label: 'Cofnij', run: undo })
+      toast(`Odhaczone: ${addressOf(store.building(k)!)}`, { label: 'Cofnij', run: () => undo(k) })
     }
     moveCamera(first)
     draw()
@@ -206,8 +205,9 @@ export function runView(ctx: Ctx, exit: () => void) {
     if (key === near) near = null
     store.setStatus(key, status)
   }
-  function undo() {
-    const last = history.pop()
+  function undo(key?: string) {
+    const i = key ? history.map((x) => x.key).lastIndexOf(key) : history.length - 1
+    const [last] = i < 0 ? [] : history.splice(i, 1)
     if (!last) return
     tracker.forget(last.key)
     live = null
@@ -267,7 +267,7 @@ export function runView(ctx: Ctx, exit: () => void) {
       manual && h('button', { type: 'button', class: 'link', onclick: () => { manual = null; draw() } }, 'Wróć do następnego'),
       !store.day.car && button('Tu zostawiłem auto', () => void park(), { icon: 'car', kind: 'car' }),
       h('div', { class: 'run-actions' },
-        iconButton('Cofnij', 'undo', undo, history.length ? 'side' : 'side off'),
+        iconButton('Cofnij', 'undo', () => undo(), history.length ? 'side' : 'side off'),
         st === 'done'
           ? button('Przywróć', () => mark(b.key, 'todo'), { kind: 'huge' })
           : button('Zrobione', () => mark(b.key, 'done'), { kind: 'primary huge', icon: 'check' }),
@@ -278,7 +278,7 @@ export function runView(ctx: Ctx, exit: () => void) {
   function carPanel(): Node[] {
     const s = sector()!
     const finished = left().length === 0
-    const omitted = skipped(store.day, s)
+    const omitted = skipped(store.day, s).filter((k) => store.building(k))
     const next = finished ? nextSector(store.day) : null
     const n = next ? store.day.sectors.indexOf(next) + 1 : 0
     return nodes(
@@ -297,7 +297,7 @@ export function runView(ctx: Ctx, exit: () => void) {
             startSector(ctx, next)
           }, { kind: 'primary' }))),
       h('div', { class: 'row' },
-        history.length > 0 && button('Cofnij', undo, { icon: 'undo' }),
+        history.length > 0 && button('Cofnij', () => undo(), { icon: 'undo' }),
         !finished && button('Wróć do listów', () => { toCar = false; live = null; requested = 0; refresh() }, { kind: 'primary' }),
         finished && !next && button('Zakończ trasę', () => { store.setDay({ ...store.day, activeSector: null }); exit() }, { kind: 'primary' })),
     )
