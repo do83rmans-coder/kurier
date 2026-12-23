@@ -126,4 +126,6 @@ export async function findCities(name: string): Promise<City[]> {
     const region = `woj. ${str(r.voivodeship)}${county && county !== str(r.city) ? `, pow. ${county}, gm. ${str(r.commune)}` : ''}`
     return [{ name: str(r.city), region, point }]
   })
+    // Miasta na prawach powiatu są krótsze w opisie i trafiają na początek.
+    .sort((a, b) => Number(a.region.includes('pow.')) - Number(b.region.includes('pow.')))
 }

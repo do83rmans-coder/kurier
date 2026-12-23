@@ -17,13 +17,14 @@ test.each([
   ['al. Jana Pawła II 12/14 m. 5', 'al. Jana Pawła II', '12/14'],
   ['os. Centrum A 1/20', 'os. Centrum A', '1'],
   ['os. Słoneczne 10 kl. B m. 5', 'os. Słoneczne', '10'],
+  ['ul. Zażółta SA/7', 'ul. Zażółta', '5A'],
   ['Adres: ul. Gen. J. Bema 14, 00-000 Miastko', 'ul. Gen. J. Bema', '14'],
 ])('%s', (line, street, number) => {
   expect(parseLine(line)).toMatchObject({ street, number, certain: true })
 })
 
 test('zwykły tekst, kod pocztowy, data i kwota nie są adresem', () => {
-  for (const s of ['00-000 Miastko 1', 'Jan Zmyślony', 'NIP 1234567890', 'ul. Długa', 'Miastko, 12.03.2026', ''])
+  for (const s of ['00-000 Miastko 1', 'Jan Zmyślony', 'NIP 1234567890', 'ul. Długa', 'Miastko, 12.03.2026', 'Zmyślona Spółka z 0.0.', ''])
     expect(findAddresses([{ text: s }])).toEqual([])
 })
 

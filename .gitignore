@@ -9,3 +9,5 @@ coverage/
 # Kopie zapasowe z kodami do klatek i zdjęcia listów nigdy nie trafiają do repo
 /prywatne/
 kurier-kopia*.json
+test-results/
+playwright-report/

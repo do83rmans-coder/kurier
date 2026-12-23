@@ -52,10 +52,10 @@ export const buildingKey = (city: string, street: string, number: string) =>
 /** Numer budynku bez mieszkania i klatki: „10/12” → 10, „12/14 m. 5” → 12/14, „5a m 3” → 5A. */
 export function buildingNumber(raw: string): string | null {
   const m =
-    /^(\d{1,4})(?:\s?([A-Za-z])(?![A-Za-z0-9.])(?!\s*\.?\s*\d))?(?:\s*\/\s*(\d{1,4})([A-Za-z])?(?![A-Za-z0-9]))?(.*)$/.exec(raw.trim())
+    /^([1-9]\d{0,3})(?:\s?([A-Za-z])(?![A-Za-z0-9.])(?!\s*\.?\s*\d))?(?:\s*\/\s*(\d{1,4})([A-Za-z])?(?![A-Za-z0-9]))?(.*)$/.exec(raw.trim())
   if (!m) return null
   const [, digits, letter, second, secondLetter, rest = ''] = m
-  if (/^\d/.test(rest) || /^[-.]\d{3}/.test(rest)) return null
+  if (/^\d/.test(rest) || /^[-.,]\d/.test(rest)) return null
   const base = digits! + (letter && !/m/i.test(letter) ? letter.toUpperCase() : '')
   const hasFlat = /^\s*(?:[/]\s*\d|,?\s*(?:m|lok|mieszk\w*)\b\.?\s*\d)/i.test(rest)
   return second && hasFlat ? `${base}/${second}${(secondLetter ?? '').toUpperCase()}` : base
@@ -70,6 +70,8 @@ function parseAfterPrefix(textIn: string): Address | null {
   for (let i = 1; i < tokens.length; i++) {
     const before = tokens.slice(0, i).join(' ').replace(/[,;:]+$/, '')
     if (!/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]/.test(before)) continue
+    // „5A/7” bywa czytane jako „SA/7”; ukośnik i cyfra zdradzają, że to numer.
+    if (/^[SOIlB]\w?\/\d/.test(tokens[i]!)) tokens[i] = tokens[i]!.replace(/^[SOIlB]/, (c) => ({ S: '5', O: '0', I: '1', l: '1', B: '8' })[c]!)
     if (!/^\d/.test(tokens[i]!)) continue
     const number = buildingNumber(tokens.slice(i).join(' ').replace(POSTCODE, ' '))
     if (!number || normalize(before).length < 2) return null

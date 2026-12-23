@@ -48,6 +48,8 @@ export interface Sector {
   legs: Leg[]
   /** Kolejność policzona w linii prostej, bo usługa tras nie odpowiedziała. */
   approximate: boolean
+  /** Kolejność zmieniona ręcznie; aplikacja jej sama nie przestawia. */
+  manual?: boolean
 }
 
 export interface Day {

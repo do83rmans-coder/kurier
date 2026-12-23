@@ -120,6 +120,7 @@ const importDek = (raw: Uint8Array<ArrayBuffer>) =>
 
 export class Vault {
   private queue: Promise<unknown> = Promise.resolve()
+  private waiting = new Map<string, { plain: Uint8Array<ArrayBuffer>; job: Promise<void> }>()
   private constructor(private key: CryptoKey | null) {}
 
   static async exists(): Promise<boolean> {
@@ -184,21 +185,32 @@ export class Vault {
     }
   }
 
-  /** Zapisy idą po kolei, więc starszy stan nigdy nie nadpisze nowszego. */
+  /**
+   * Zapisy idą po kolei, więc starszy stan nigdy nie nadpisze nowszego. Gdy zapis tego samego
+   * dokumentu jeszcze czeka, przejmuje nowszą treść. Obietnica spełnia się po utrwaleniu w bazie.
+   */
   write(id: string, value: unknown): Promise<void> {
     const key = this.requireKey()
     const plain = enc.encode(JSON.stringify(value))
-    const job = this.queue.then(async () => {
+    const waiting = this.waiting.get(id)
+    if (waiting) {
+      waiting.plain = plain
+      return waiting.job
+    }
+    const entry = { plain, job: Promise.resolve() }
+    this.waiting.set(id, entry)
+    entry.job = this.queue.then(async () => {
+      this.waiting.delete(id)
       const iv = random(12)
       const data = await crypto.subtle.encrypt(
         { name: 'AES-GCM', iv, additionalData: enc.encode(id) },
         key,
-        plain,
+        entry.plain,
       )
       await dbPut<Sealed>('records', id, { iv, data })
     })
-    this.queue = job.catch(() => undefined)
-    return job
+    this.queue = entry.job.catch(() => undefined)
+    return entry.job
   }
 
   /** Czeka na trwające zapisy i zapomina klucz. */

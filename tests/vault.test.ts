@@ -91,6 +91,13 @@ test('po zablokowaniu nie da się czytać, a trwający zapis się kończy', asyn
   expect(await (await Vault.unlock(PIN)).read('a')).toEqual({ t: 5 })
 })
 
+test('szybkie zapisy: zostaje ostatni stan, a obietnica czeka na utrwalenie', async () => {
+  const v = await Vault.create(PIN)
+  const jobs = Array.from({ length: 50 }, (_, i) => v.write('a', i))
+  await jobs[3]
+  expect(await v.read('a')).toBe(49)
+})
+
 test('błędne próby wydłużają czekanie i blokują nawet dobry PIN', async () => {
   await Vault.create(PIN)
   for (let i = 0; i < 3; i++) await expect(Vault.unlock('111222')).rejects.toBeInstanceOf(WrongPinError)
